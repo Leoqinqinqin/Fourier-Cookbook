@@ -1,0 +1,1103 @@
+<title>DFR · DFT · ZDFT Labor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<style>
+/* Layout: lecture-notebook lab — each topic is a band: formula box (like the blue boxes in the notes) → controls → live plots.
+   Ink colours borrowed from the handwritten notes: blue = topic, red = key terms, green = fun facts. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --fg: #151a27;
+  --muted: #5b6477;
+  --line: #d9dee8;
+  --grid: #e9ecf2;
+  --axis: #98a1b3;
+  --band: rgba(31, 95, 209, 0.07);
+  --blue: #1f5fd1;
+  --red: #cc372b;
+  --green: #23824a;
+  --amber: #b36a00;
+  --violet: #7446c0;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", "PingFang SC", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1117; --surface: #161a22; --surface-2: #1d222c; --fg: #e6e9f0; --muted: #98a1b3;
+    --line: #2a303c; --grid: #20262f; --axis: #566073; --band: rgba(118, 166, 255, 0.09);
+    --blue: #76a6ff; --red: #ff7468; --green: #5fcf8d; --amber: #f2b441; --violet: #b496ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1117; --surface: #161a22; --surface-2: #1d222c; --fg: #e6e9f0; --muted: #98a1b3;
+  --line: #2a303c; --grid: #20262f; --axis: #566073; --band: rgba(118, 166, 255, 0.09);
+  --blue: #76a6ff; --red: #ff7468; --green: #5fcf8d; --amber: #f2b441; --violet: #b496ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top .wrap { padding-block: 40px 22px; }
+header.top h1 { font: 700 clamp(30px, 5vw, 46px)/1.05 var(--font-display); letter-spacing: -0.01em; margin: 0 0 10px; text-wrap: balance; }
+header.top h1 span { color: var(--blue); }
+header.top p { margin: 0; max-width: 68ch; color: var(--muted); }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-block: 8px; scrollbar-width: none; }
+nav.toc a { flex: none; font: 500 13px var(--font-body); color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; border: 1px solid transparent; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); border-color: var(--line); outline: none; }
+nav.toc a.ff { color: var(--green); }
+section { border-top: 1px solid var(--line); scroll-margin-top: 50px; }
+section > .wrap { padding-block: 44px; display: flex; flex-direction: column; gap: 18px; }
+section:first-of-type { border-top: 0; }
+.eyebrow { font: 500 12px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
+.eyebrow.ff { color: var(--green); }
+h2 { font: 700 clamp(24px, 3.2vw, 32px)/1.15 var(--font-display); margin: 4px 0 0; text-wrap: balance; }
+h2 small { font: 500 0.6em var(--font-body); color: var(--muted); margin-left: 8px; }
+.lead { max-width: 70ch; margin: 0; }
+.lead b, .key { color: var(--red); font-weight: 600; }
+.formula { border: 1.5px solid var(--blue); border-radius: 6px; background: var(--surface); padding: 14px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px 32px; }
+.formula > div { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.formula .lab { font: 600 13px var(--font-body); color: var(--red); letter-spacing: 0.02em; }
+.formula .lab em { font-style: normal; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.facts { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; max-width: 80ch; }
+.facts li { overflow-x: auto; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; padding: 12px 14px; background: var(--surface-2); border-radius: 8px; }
+.ctl { display: block; font-size: 13px; color: var(--muted); min-width: 0; }
+.ctl > input, .ctl > select { display: block; margin-top: 4px; }
+.ctl output, .mono { font-family: var(--font-mono); color: var(--fg); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 190px; max-width: 100%; accent-color: var(--blue); }
+select, input[type=text], input[type=number] { font: 14px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; }
+input[type=text] { font-family: var(--font-mono); width: 190px; max-width: 100%; }
+input[type=number] { width: 110px; font-family: var(--font-mono); }
+select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.ctl.chk { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--fg); }
+.ctl.chk > input { display: inline-block; accent-color: var(--blue); width: 16px; height: 16px; margin: 0; }
+button.btn { font: 500 13px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button.btn:hover { border-color: var(--blue); color: var(--blue); }
+.plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 780px) { .plots { grid-template-columns: minmax(0, 1fr); } }
+.plot { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 8px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.plot.wide { grid-column: 1 / -1; }
+.plot h3 { font: 600 13.5px var(--font-body); margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.plot h3 .hint { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.plot canvas { display: block; width: 100%; height: 210px; }
+.plot canvas.tall { height: 240px; }
+.plot canvas.edit { cursor: ns-resize; touch-action: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 5px; }
+.legend i.dot { width: 8px; height: 8px; border: 0; border-radius: 50%; background: currentColor; }
+.legend i.ring { width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
+.legend i.dash { border-top-style: dashed; }
+.readout { font: 12.5px/1.5 var(--font-mono); color: var(--muted); min-height: 1.5em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.c-blue { color: var(--blue); } .c-red { color: var(--red); } .c-green { color: var(--green); } .c-amber { color: var(--amber); } .c-muted { color: var(--muted); } .c-violet { color: var(--violet); }
+.stat { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; font-size: 14px; }
+.stat > div { display: flex; flex-direction: column; gap: 2px; }
+.stat .k { font-size: 12px; color: var(--muted); }
+.stat .v { font: 500 18px var(--font-mono); font-variant-numeric: tabular-nums; }
+.ok { color: var(--green); } .bad { color: var(--red); }
+.ffbar { display: flex; align-items: center; gap: 12px; color: var(--green); font: 600 14px var(--font-display); }
+.ffbar::before, .ffbar::after { content: ""; flex: 1; border-top: 2px solid var(--green); opacity: 0.55; }
+.split { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
+canvas.square { width: 100%; height: auto; aspect-ratio: 1; max-width: 420px; display: block; }
+.wheel { width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(from 90deg, hsl(0 70% 52%), hsl(-90 70% 52%), hsl(-180 70% 52%), hsl(-270 70% 52%), hsl(-360 70% 52%)); flex: none; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table.steps { border-collapse: collapse; font: 14px var(--font-mono); font-variant-numeric: tabular-nums; }
+table.steps th, table.steps td { padding: 5px 10px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.steps th { font: 500 12.5px var(--font-body); color: var(--muted); text-align: right; padding-right: 14px; }
+table.steps td small { display: block; font-size: 10.5px; color: var(--muted); }
+table.steps tr.prod td { color: var(--red); font-weight: 500; }
+table.mat { border-collapse: separate; border-spacing: 0; font: 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+table.mat td { padding: 3px 9px; text-align: center; color: var(--muted); }
+table.mat td.lb { border-left: 2px solid var(--axis); } table.mat td.rb { border-right: 2px solid var(--axis); }
+table.mat tr.hl td { color: var(--fg); background: var(--band); font-weight: 500; }
+.fold { font: 13.5px/1.8 var(--font-mono); font-variant-numeric: tabular-nums; margin: 0; }
+.warn { color: var(--amber); font-size: 13px; }
+.note { font-size: 13px; color: var(--muted); max-width: 80ch; margin: 0; }
+footer .wrap { padding-block: 28px 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <h1>DFR · DFT · <span>ZDFT</span> Labor</h1>
+    <p>把第 7 讲笔记里的公式变成可以拖、可以调的图。离散傅里叶级数、DFT/IDFT、DFT 矩阵与 FFT、线性与循环卷积、时间离散傅里叶变换，以及 LTI 系统的频率响应。所有曲线都在浏览器里实时计算。</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <div class="wrap">
+    <a href="#dfr">DFR</a>
+    <a href="#dft">DFT</a>
+    <a href="#matrix" class="ff">DFT-Matrix</a>
+    <a href="#fft" class="ff">DFT vs FFT</a>
+    <a href="#faltung" class="ff">Faltung</a>
+    <a href="#zdft">ZDFT</a>
+    <a href="#lti">LTI &amp; Differenzgleichung</a>
+  </div>
+</nav>
+
+<main>
+<!-- ============================== DFR ============================== -->
+<section id="dfr"><div class="wrap">
+  <div>
+    <div class="eyebrow">Diskrete Fourier-Reihe</div>
+    <h2>DFR <small>离散傅里叶级数</small></h2>
+  </div>
+  <p class="lead">连续周期信号 \(\check x(t)\)（周期 \(T_0\)）以 \(f_s = 1/T_s\) <b>abgetastet</b>，得到离散周期序列 \(\check x[n] = \check x(nT_s)\)，周期 \(N = T_0/T_s\)，即 \(\check x[n] = \check x[n+N]\)。它可以用 N 个复指数 \(e^{j2\pi kn/N}\) 精确表示；系数 \(\check X[k]\) 也以 N 为周期。</p>
+  <div class="formula">
+    <div><div class="lab">Analyse</div>\[\check X[k]=\frac1N\sum_{n=0}^{N-1}\check x[n]\,e^{-j\frac{2\pi kn}{N}}\]</div>
+    <div><div class="lab">Synthese</div>\[\check x[n]=\sum_{k=0}^{N-1}\check X[k]\,e^{j\frac{2\pi kn}{N}}\]</div>
+    <div><div class="lab">Parseval'sches Theorem <em>平均信号功率</em></div>\[\frac1N\sum_{n=0}^{N-1}|\check x[n]|^2=\sum_{k=0}^{N-1}|\check X[k]|^2\]</div>
+  </div>
+  <div class="controls">
+    <label class="ctl" for="dfr-sig">信号 \(\check x(t)\)
+      <select id="dfr-sig">
+        <option value="rect">Rechteck 方波</option>
+        <option value="saw">Sägezahn 锯齿波</option>
+        <option value="tri">Dreieck 三角波</option>
+        <option value="cos">0.5 + cos(2πt/T₀) + 0.5·sin(6πt/T₀)</option>
+      </select>
+    </label>
+    <label class="ctl" for="dfr-N">每周期采样数 N = T₀/Tₛ = <output id="dfr-N-o" class="mono">8</output>
+      <input type="range" id="dfr-N" min="4" max="32" step="1" value="8">
+    </label>
+    <label class="ctl" for="dfr-K">Synthese 只用 min(k, N−k) ≤ K，K = <output id="dfr-K-o" class="mono">4</output>
+      <input type="range" id="dfr-K" min="0" max="4" step="1" value="4">
+    </label>
+  </div>
+  <div class="plots">
+    <div class="plot wide">
+      <h3>Zeitbereich 时域 <span class="hint">横轴 n，t = n·Tₛ；中间浅蓝色为一个周期 0 ≤ n &lt; N</span></h3>
+      <canvas id="dfr-time" class="tall"></canvas>
+      <div class="legend"><span class="c-muted"><i></i>x̌(t) 连续信号</span><span class="c-blue"><i class="dot"></i>x̌[n] 采样</span><span class="c-red"><i class="ring"></i>Synthese（只用选中的系数）</span></div>
+    </div>
+    <div class="plot">
+      <h3>|X̌[k]| <span class="hint">蓝 = 参与合成，灰 = 被舍弃，淡色 = 周期延拓</span></h3>
+      <canvas id="dfr-mag"></canvas>
+    </div>
+    <div class="plot">
+      <h3>∠X̌[k] <span class="hint">相位（rad）</span></h3>
+      <canvas id="dfr-ph"></canvas>
+    </div>
+  </div>
+  <div class="stat" id="dfr-stat"></div>
+</div></section>
+
+<!-- ============================== DFT ============================== -->
+<section id="dft"><div class="wrap">
+  <div>
+    <div class="eyebrow">Diskrete Fourier-Transformation</div>
+    <h2>DFT / IDFT <small>离散傅里叶变换</small></h2>
+  </div>
+  <p class="lead">给定 <b>endlich</b>（有限长）序列：\(x[n]=0\ \ \forall n&lt;0\) 且 \(n\ge N\)。DFT 结果同样只在 \(0\le k&lt;N\) 内定义，\(X[k]=0\ \forall k&lt;0,\ k\ge N\)。和 DFR 相比，\(\tfrac1N\) 从分析式挪到了合成式。</p>
+  <div class="formula">
+    <div><div class="lab">Analyse <em>(DFT)</em></div>\[X[k]=\sum_{n=0}^{N-1}x[n]\,e^{-j\frac{2\pi kn}{N}}\]</div>
+    <div><div class="lab">Synthese <em>(IDFT)</em></div>\[x[n]=\frac1N\sum_{k=0}^{N-1}X[k]\,e^{j\frac{2\pi kn}{N}}\]</div>
+  </div>
+  <div class="controls">
+    <label class="ctl" for="dft-preset">x[n] 预设
+      <select id="dft-preset">
+        <option value="rect">Rechteck：前 4 个为 1</option>
+        <option value="imp">Impuls δ[n]</option>
+        <option value="shift">verschobener Impuls δ[n−3]</option>
+        <option value="cos">cos(2π·2n/N)</option>
+        <option value="exp">0.8ⁿ</option>
+        <option value="rand">Zufall 随机</option>
+        <option value="custom">Eigene（手动拖动）</option>
+      </select>
+    </label>
+    <label class="ctl" for="dft-N">长度 N
+      <select id="dft-N">
+        <option value="8">8</option>
+        <option value="16" selected>16</option>
+        <option value="32">32</option>
+      </select>
+    </label>
+  </div>
+  <div class="plots">
+    <div class="plot wide">
+      <h3>x[n] <span class="hint">在图上按住拖动即可修改每个采样值</span></h3>
+      <canvas id="dft-x" class="edit"></canvas>
+      <div class="readout" id="dft-idft"></div>
+    </div>
+    <div class="plot">
+      <h3>|X[k]| <span class="hint">悬停查看复数值</span></h3>
+      <canvas id="dft-mag"></canvas>
+      <div class="legend"><span class="c-blue"><i class="dot"></i>DFT |X[k]|</span><span class="c-muted"><i class="dash"></i>ZDFT |X(Ω)|，Ω = 2πk/N</span></div>
+      <div class="readout" id="dft-hover">&nbsp;</div>
+    </div>
+    <div class="plot">
+      <h3>∠X[k] <span class="hint">|X[k]| ≈ 0 时相位无意义（淡色）</span></h3>
+      <canvas id="dft-ph"></canvas>
+    </div>
+  </div>
+  <p class="note">虚线是同一个有限长序列的 ZDFT 幅度 \(|X(\Omega)|\)。DFT 正好是它在 \(\Omega_k = 2\pi k/N\) 处的等间隔采样：\(X[k] = X(\Omega)\big|_{\Omega=2\pi k/N}\)。试试“verschobener Impuls”：幅度不变，只有相位线性变化。</p>
+</div></section>
+
+<!-- ============================== Fun facts ============================== -->
+<section id="matrix"><div class="wrap">
+  <div class="ffbar">Fun Fact · NICHT klausurrelevant</div>
+  <div>
+    <div class="eyebrow ff">Matrixform</div>
+    <h2>DFT als Matrix <small>X = F x</small></h2>
+  </div>
+  <div class="formula" style="border-color: var(--green)">
+    <div>\[[\mathbf F]_{kn}=e^{-j\frac{2\pi kn}{N}},\qquad \underline X=\mathbf F\,\underline x,\qquad \underline x=\frac1N\,\mathbf F^{\dagger}\underline X\]</div>
+    <div>\[\underline x=[x[0],\dots,x[N-1]]^T,\quad \underline X=[X[0],\dots,X[N-1]]^T,\quad \mathbf F^{\dagger}=\big(\overline{\mathbf F}\big)^T\]</div>
+  </div>
+  <div class="split">
+    <div class="plot">
+      <h3>F 的每个元素 <span class="hint">颜色 = 相位，箭头 = 复平面中的指针</span></h3>
+      <canvas id="mat-cv" class="square"></canvas>
+      <div class="readout" id="mat-hover">把鼠标移到格子上</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <div class="controls">
+        <label class="ctl" for="mat-N">N
+          <select id="mat-N">
+            <option value="4">4</option>
+            <option value="8" selected>8</option>
+            <option value="12">12</option>
+            <option value="16">16</option>
+          </select>
+        </label>
+        <div class="ctl" style="flex-direction:row;align-items:center;gap:8px"><span class="wheel" aria-hidden="true"></span>相位色环：红 = 0，逆时针旋转</div>
+      </div>
+      <p class="lead">第 k 行就是频率为 k 的复指数 \(e^{-j2\pi kn/N}\)，n 沿列方向前进。第 0 行全是 1（直流）；第 k 行的指针每走一列就转 \(2\pi k/N\)。行 k 与 x 做内积即得 X[k]。</p>
+      <p class="lead">因为 \(e^{-j2\pi kn/N}\) 只取决于 \(kn \bmod N\)，整张矩阵只有 N 个不同的值。FFT 正是利用这种重复结构，把计算量从 \(O(N^2)\) 降到 \(O(N\log N)\)。</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="fft"><div class="wrap">
+  <div>
+    <div class="eyebrow ff">Komplexität</div>
+    <h2>DFT = O(N²)，FFT = O(N log N)</h2>
+  </div>
+  <p class="lead">FFT 是一类让 DFT 算得更快的算法，例如 Cooley–Tukey。它们给出完全相同的结果，只是运算次数少得多。</p>
+  <div class="controls">
+    <label class="ctl" for="fft-p">N = 2^p，N = <output id="fft-N-o" class="mono">1024</output>
+      <input type="range" id="fft-p" min="1" max="14" step="1" value="10">
+    </label>
+  </div>
+  <div class="plots">
+    <div class="plot">
+      <h3>运算次数（对数坐标） <span class="hint">横轴 N，纵轴复数乘法次数量级</span></h3>
+      <canvas id="fft-cv" class="tall"></canvas>
+      <div class="legend"><span class="c-red"><i></i>DFT ~ N²</span><span class="c-green"><i></i>FFT ~ N·log₂N</span></div>
+    </div>
+    <div class="stat" id="fft-stat" style="align-content:flex-start"></div>
+  </div>
+</div></section>
+
+<section id="faltung"><div class="wrap">
+  <div>
+    <div class="eyebrow ff">Faltung</div>
+    <h2>Lineare vs. zyklische Faltung <small>线性卷积 vs 循环卷积</small></h2>
+  </div>
+  <div class="formula" style="border-color: var(--green)">
+    <div><div class="lab">lineare Faltung <em>len(x₁) = len(x₂) = N，len(y) = 2N − 1</em></div>\[y[n]=(x_1*x_2)[n]=\sum_{m=0}^{N-1}x_1[m]\,x_2[n-m],\qquad Y[k]\neq X_1[k]\,X_2[k]\]</div>
+    <div><div class="lab">zyklische Faltung <em>长度必须相同！</em></div>\[y[n]=(x_1\circledast x_2)[n]=\sum_{m=0}^{N-1}x_1[m]\,x_2[(n-m)\bmod N]\ \circ\!\!-\!\!\bullet\ Y[k]=X_1[k]\,X_2[k]\]</div>
+  </div>
+  <div class="controls">
+    <label class="ctl" for="cv-x1">x₁[n]（空格分隔，最多 12 个）
+      <input type="text" id="cv-x1" value="0 1 2 3" spellcheck="false">
+    </label>
+    <label class="ctl" for="cv-x2">x₂[n]
+      <input type="text" id="cv-x2" value="1 0 1 1" spellcheck="false">
+    </label>
+    <label class="ctl" for="cv-n">当前计算 n = <output id="cv-n-o" class="mono">0</output>
+      <input type="range" id="cv-n" min="0" max="3" step="1" value="0">
+    </label>
+    <label class="ctl chk" for="cv-pad"><input type="checkbox" id="cv-pad"> Zero-Padding 到 2N − 1</label>
+  </div>
+  <div class="warn" id="cv-warn" hidden></div>
+  <div class="plot">
+    <h3>逐步计算 y[n] = Σ x₁[m] · x₂[(n − m) mod N] <span class="hint" id="cv-steptitle"></span></h3>
+    <div class="scroll"><table class="steps" id="cv-table"></table></div>
+  </div>
+  <div class="split">
+    <div class="plot">
+      <h3>矩阵形式 y = H<sub>x₂</sub> x₁ <span class="hint">高亮行 = 当前 n</span></h3>
+      <div class="scroll" id="cv-mat"></div>
+    </div>
+    <div class="plot">
+      <h3>为什么不一样？ <span class="hint">线性卷积尾部“绕回”开头</span></h3>
+      <pre class="fold" id="cv-fold"></pre>
+      <div class="readout" id="cv-dftcheck"></div>
+    </div>
+  </div>
+  <div class="plots">
+    <div class="plot">
+      <h3>lineare Faltung x₁ * x₂ <span class="hint">长度 2N − 1</span></h3>
+      <canvas id="cv-lin"></canvas>
+      <div class="legend"><span class="c-blue"><i class="dot"></i>0 ≤ n &lt; N</span><span class="c-red"><i class="dot"></i>n ≥ N：在循环卷积里会叠加到 n − N</span></div>
+    </div>
+    <div class="plot">
+      <h3>zyklische Faltung x₁ ⊛ x₂ <span class="hint">长度 N</span></h3>
+      <canvas id="cv-cyc"></canvas>
+      <div class="legend"><span class="c-blue"><i class="dot"></i>y[n]</span><span class="c-amber"><i class="dot"></i>当前 n</span></div>
+    </div>
+  </div>
+  <div class="ffbar">Ende Fun Facts</div>
+</div></section>
+
+<!-- ============================== ZDFT ============================== -->
+<section id="zdft"><div class="wrap">
+  <div>
+    <div class="eyebrow">Zeitdiskrete Fourier-Transformation</div>
+    <h2>ZDFT <small>时间离散傅里叶变换（DTFT）</small></h2>
+  </div>
+  <p class="lead">变量替换：\(t \to n = t/T_s\)，\(\omega \to \Omega = \omega T_s\)，\(T_s = 1/f_s\)。时域离散，频域 <b>kontinuierlich</b>（连续）。</p>
+  <div class="formula">
+    <div><div class="lab">Analyse</div>\[X(\Omega)=\sum_{n=-\infty}^{\infty}x[n]\,e^{-j\Omega n}\]</div>
+    <div><div class="lab">Synthese</div>\[x[n]=\frac{1}{2\pi}\int_{0}^{2\pi}X(\Omega)\,e^{j\Omega n}\,d\Omega\]</div>
+  </div>
+  <ul class="facts">
+    <li>\(\sum_n |x[n]|&lt;\infty \ \Rightarrow\ X(\Omega)\) 存在，且 \(|X(\Omega)|\le\sum_n|x[n]|\)（反方向不成立）。图中红色虚线就是这个上界。</li>
+    <li>\(X(\Omega)\) 是 <b>2π-periodisch</b>：\(X(\Omega)=X(\Omega+2\pi)\ \forall\Omega\)。图中画了三个周期。</li>
+    <li>能量（Parseval）：\(E_x=\sum_n|x[n]|^2=\frac{1}{2\pi}\int_0^{2\pi}|X(\Omega)|^2\,d\Omega\)。下方数值实时验证。</li>
+    <li><b>Polarkoordinaten</b>：\(X(\Omega)=|X(\Omega)|\,e^{j\varphi(\Omega)}\)，\(|X(\Omega)|\) 和 \(\varphi(\Omega)\) 都是 2π 周期的。</li>
+  </ul>
+  <div class="controls">
+    <label class="ctl" for="z-preset">x[n]
+      <select id="z-preset">
+        <option value="rect">Rechteckimpuls：x[n] = 1，0 ≤ n &lt; L</option>
+        <option value="exp">kausal：aⁿ·u[n]</option>
+        <option value="two">zweiseitig：a^|n|</option>
+        <option value="cos">gefensterter Kosinus：cos(Ω₀n)，0 ≤ n &lt; L</option>
+      </select>
+    </label>
+    <label class="ctl" for="z-L" id="z-L-w">L = <output id="z-L-o" class="mono">5</output>
+      <input type="range" id="z-L" min="1" max="30" step="1" value="5">
+    </label>
+    <label class="ctl" for="z-a" id="z-a-w" hidden>a = <output id="z-a-o" class="mono">0.80</output>
+      <input type="range" id="z-a" min="-0.95" max="0.95" step="0.05" value="0.8">
+    </label>
+    <label class="ctl" for="z-W" id="z-W-w" hidden>Ω₀ = <output id="z-W-o" class="mono">0.50π</output>
+      <input type="range" id="z-W" min="0" max="1" step="0.01" value="0.5">
+    </label>
+    <label class="ctl" for="z-fs">fₛ（Hz）
+      <input type="number" id="z-fs" min="1" step="100" value="8000">
+    </label>
+  </div>
+  <div class="plots">
+    <div class="plot wide">
+      <h3>|X(Ω)| <span class="hint">浅蓝 = 一个周期 [0, 2π)；悬停查看对应的物理频率 f = Ω·fₛ/2π</span></h3>
+      <canvas id="z-mag" class="tall"></canvas>
+      <div class="legend"><span class="c-blue"><i></i>|X(Ω)|</span><span class="c-red"><i class="dash"></i>上界 Σ|x[n]|</span></div>
+      <div class="readout" id="z-hover">&nbsp;</div>
+    </div>
+    <div class="plot">
+      <h3>x[n] <span class="hint">diskret 离散</span></h3>
+      <canvas id="z-x"></canvas>
+    </div>
+    <div class="plot">
+      <h3>φ(Ω) = ∠X(Ω) <span class="hint">主值 (−π, π]</span></h3>
+      <canvas id="z-ph"></canvas>
+    </div>
+  </div>
+  <div class="stat" id="z-stat"></div>
+</div></section>
+
+<!-- ============================== LTI ============================== -->
+<section id="lti"><div class="wrap">
+  <div>
+    <div class="eyebrow">LTI-System</div>
+    <h2>Frequenzgang &amp; lineare Differenzgleichung <small>频率响应与差分方程</small></h2>
+  </div>
+  <div class="formula">
+    <div><div class="lab">LTI-System</div>\[y[n]=(x*h)[n]\ \circ\!\!-\!\!\bullet\ Y(\Omega)=H(\Omega)\,X(\Omega)\]
+      \[Y(\Omega)=|H(\Omega)|\,|X(\Omega)|\,e^{j(\varphi_H(\Omega)+\varphi_X(\Omega))}\]</div>
+    <div><div class="lab">stabil <em>BIBO</em></div>\[\sum_{n=-\infty}^{\infty}|h[n]|&lt;\infty\]</div>
+    <div><div class="lab">lineare Differenzgleichung</div>\[\sum_{l=0}^{N}a_l\,y[n-l]=\sum_{m=0}^{M}b_m\,x[n-m]\]</div>
+    <div><div class="lab">Frequenzgang</div>\[H(\Omega)=\frac{Y(\Omega)}{X(\Omega)}=\frac{\sum_{m=0}^{M}b_m e^{-j\Omega m}}{\sum_{l=0}^{N}a_l e^{-j\Omega l}}\]</div>
+  </div>
+  <div class="controls">
+    <label class="ctl" for="lti-preset">预设系统
+      <select id="lti-preset">
+        <option value="lp">Tiefpass 1. Ordnung</option>
+        <option value="hp">Hochpass 1. Ordnung</option>
+        <option value="ma">Gleitender Mittelwert（M = 4）</option>
+        <option value="res">Resonator（Ω ≈ π/4）</option>
+        <option value="comb">Echo / Kammfilter</option>
+        <option value="unst">instabil：y[n] = 1.05·y[n−1] + x[n]</option>
+        <option value="custom">Eigene</option>
+      </select>
+    </label>
+    <label class="ctl" for="lti-a">a₀ a₁ … a_N
+      <input type="text" id="lti-a" value="1 -0.9" spellcheck="false">
+    </label>
+    <label class="ctl" for="lti-b">b₀ b₁ … b_M
+      <input type="text" id="lti-b" value="0.1" spellcheck="false">
+    </label>
+    <label class="ctl" for="lti-W">输入频率 Ω₀ = <output id="lti-W-o" class="mono">0.10π</output>
+      <input type="range" id="lti-W" min="0" max="1" step="0.01" value="0.1">
+    </label>
+  </div>
+  <div class="readout" id="lti-eq" style="font-size:14px;color:var(--fg)"></div>
+  <div class="warn" id="lti-warn" hidden></div>
+  <div class="plots">
+    <div class="plot">
+      <h3>|H(Ω)| <span class="hint">琥珀色 = ±Ω₀</span></h3>
+      <canvas id="lti-mag"></canvas>
+      <div class="readout" id="lti-hover">&nbsp;</div>
+    </div>
+    <div class="plot">
+      <h3>φ<sub>H</sub>(Ω) = ∠H(Ω)</h3>
+      <canvas id="lti-ph"></canvas>
+    </div>
+    <div class="plot">
+      <h3>Impulsantwort h[n] <span class="hint">由差分方程递推，x[n] = δ[n]</span></h3>
+      <canvas id="lti-h"></canvas>
+      <div class="readout" id="lti-stab"></div>
+    </div>
+    <div class="plot">
+      <h3>输入 cos(Ω₀n)·u[n] → 输出 y[n]</h3>
+      <canvas id="lti-sin"></canvas>
+      <div class="legend"><span class="c-muted"><i class="dot"></i>x[n]</span><span class="c-blue"><i class="dot"></i>y[n]</span><span class="c-red"><i class="dash"></i>稳态 |H(Ω₀)|·cos(Ω₀n + φ<sub>H</sub>(Ω₀))</span></div>
+      <div class="readout" id="lti-sinro"></div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">根据课程笔记《7. DFR_DFT_ZDFT》制作。性质与变换对见讲义 Skript S. 246 &amp; 247。</div></footer>
+
+<script>
+(() => {
+'use strict';
+const TAU = 2 * Math.PI, PI = Math.PI;
+const $ = (s) => document.getElementById(s);
+
+/* ---------- theme tokens (cached per frame) ---------- */
+let TC = null;
+function tok(name) {
+  if (!TC) TC = {};
+  if (!(name in TC)) TC[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888';
+  return TC[name];
+}
+
+/* ---------- number formatting ---------- */
+const minus = (s) => s.replace(/-/g, '−');
+function f(v, d = 3) { if (!isFinite(v)) return v > 0 ? '∞' : '−∞'; if (Math.abs(v) < 0.5 * Math.pow(10, -d)) v = 0; return minus(v.toFixed(d)); }
+function tickLabel(v) { if (Math.abs(v) < 1e-12) return '0'; return minus(String(Number(v.toPrecision(4)))); }
+function cplx(re, im, d = 3) {
+  if (Math.abs(re) < 5e-4) re = 0; if (Math.abs(im) < 5e-4) im = 0;
+  return f(re, d) + (im < 0 ? ' − ' : ' + ') + Math.abs(im).toFixed(d) + 'j';
+}
+function niceStep(range, count) {
+  const raw = range / count, p = Math.pow(10, Math.floor(Math.log10(raw))), q = raw / p;
+  return (q < 1.5 ? 1 : q < 3 ? 2 : q < 7 ? 5 : 10) * p;
+}
+function ticks(a, b, count) {
+  const s = niceStep(b - a, count), out = [];
+  for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + 1e-9; v += s) out.push(Number(v.toFixed(10)));
+  return out;
+}
+function intTicks(a, b, maxCount = 12) {
+  const span = b - a; let s = 1; const steps = [1, 2, 4, 5, 8, 10, 16, 20, 32, 50, 64, 100];
+  for (const c of steps) { s = c; if (span / c <= maxCount) break; }
+  const out = []; for (let v = Math.ceil(a / s) * s; v <= b; v += s) out.push(v); return out;
+}
+function piLabel(h) { // h = multiples of π/2
+  if (h === 0) return '0'; const s = h < 0 ? '−' : ''; const a = Math.abs(h);
+  if (a % 2 === 0) { const k = a / 2; return s + (k === 1 ? '' : k) + 'π'; }
+  return s + (a === 1 ? '' : a) + 'π/2';
+}
+function piTicks(a, b, half) {
+  const st = half ? 1 : 2, out = [];
+  for (let h = Math.ceil(a / (PI / 2) - 1e-9); h <= b / (PI / 2) + 1e-9; h++) if (h % st === 0) out.push({ v: h * PI / 2, label: piLabel(h) });
+  return out;
+}
+
+/* ---------- canvas plotting ---------- */
+function drawPlot(cv, o) {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  const w = Math.max(60, r.width), h = Math.max(60, r.height);
+  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const P = { l: o.padL || 46, r: 10, t: 12, b: 24 };
+  const xmin = o.xmin, xmax = o.xmax; let ymin = o.ymin, ymax = o.ymax;
+  if (!(ymax - ymin > 1e-12)) { ymin -= 1; ymax += 1; }
+  const pw = w - P.l - P.r, ph = h - P.t - P.b;
+  const X = (x) => P.l + (x - xmin) / (xmax - xmin) * pw;
+  const Y = (y) => P.t + (ymax - y) / (ymax - ymin) * ph;
+  cv._inv = { x: (px) => xmin + (px - P.l) / pw * (xmax - xmin), y: (py) => ymax - (py - P.t) / ph * (ymax - ymin) };
+  for (const b of o.bands || []) {
+    const x0 = Math.max(P.l, X(b.x0)), x1 = Math.min(P.l + pw, X(b.x1));
+    if (x1 > x0) { c.fillStyle = tok(b.color || '--band'); c.fillRect(x0, P.t, x1 - x0, ph); }
+  }
+  c.font = '11px ' + tok('--font-mono'); c.lineWidth = 1;
+  const norm = (t) => typeof t === 'number' ? { v: t, label: tickLabel(t) } : t;
+  const yt = (o.yticks || ticks(ymin, ymax, o.ny || 4)).map(norm);
+  const xt = (o.xticks || ticks(xmin, xmax, o.nx || 8)).map(norm);
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (const t of yt) {
+    if (t.v < ymin - 1e-9 || t.v > ymax + 1e-9) continue;
+    const y = Math.round(Y(t.v)) + 0.5;
+    c.strokeStyle = tok('--grid'); c.beginPath(); c.moveTo(P.l, y); c.lineTo(P.l + pw, y); c.stroke();
+    c.fillStyle = tok('--muted'); c.fillText(t.label, P.l - 6, y);
+  }
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  let lastR = -1e9;
+  for (const t of xt) {
+    if (t.v < xmin - 1e-9 || t.v > xmax + 1e-9) continue;
+    const x = Math.round(X(t.v)) + 0.5;
+    c.strokeStyle = tok('--grid'); c.beginPath(); c.moveTo(x, P.t); c.lineTo(x, P.t + ph); c.stroke();
+    const tw = c.measureText(t.label).width;
+    if (x - tw / 2 > lastR + 6) { c.fillStyle = tok('--muted'); c.fillText(t.label, x, P.t + ph + 6); lastR = x + tw / 2; }
+  }
+  c.strokeStyle = tok('--axis');
+  if (ymin < 0 && ymax > 0) { const y = Math.round(Y(0)) + 0.5; c.beginPath(); c.moveTo(P.l, y); c.lineTo(P.l + pw, y); c.stroke(); }
+  c.beginPath(); c.moveTo(P.l + 0.5, P.t); c.lineTo(P.l + 0.5, P.t + ph); c.stroke();
+  c.save(); c.beginPath(); c.rect(P.l, P.t - 8, pw, ph + 16); c.clip();
+  const B = { x0: P.l, x1: P.l + pw, y0: P.t, y1: P.t + ph };
+  for (const s of o.series) drawSeries(c, s, X, Y, B);
+  c.restore();
+  return { X, Y, B, c };
+}
+function drawSeries(c, s, X, Y, B) {
+  const col = tok(s.color || '--blue');
+  c.globalAlpha = s.alpha == null ? 1 : s.alpha;
+  c.strokeStyle = col; c.fillStyle = col; c.setLineDash(s.dash || []); c.lineWidth = s.width || 1.6;
+  if (s.type === 'line') {
+    c.beginPath(); let pen = false, prev = null;
+    for (let i = 0; i < s.xs.length; i++) {
+      const y = s.ys[i];
+      if (!isFinite(y)) { pen = false; prev = null; continue; }
+      if (s.breakJump && prev !== null && Math.abs(y - prev) > s.breakJump) pen = false;
+      const px = X(s.xs[i]), py = Y(y);
+      if (pen) c.lineTo(px, py); else c.moveTo(px, py);
+      pen = true; prev = y;
+    }
+    c.stroke();
+  } else if (s.type === 'stem') {
+    const y0 = Math.max(B.y0, Math.min(B.y1, Y(0)));
+    for (let i = 0; i < s.xs.length; i++) {
+      const y = s.ys[i]; if (!isFinite(y)) continue;
+      const px = X(s.xs[i]), py = Y(y);
+      if (!s.nostem) { c.lineWidth = s.width || 1.6; c.beginPath(); c.moveTo(px, y0); c.lineTo(px, py); c.stroke(); }
+      c.beginPath(); c.arc(px, py, s.r || 3.5, 0, TAU);
+      if (s.hollow) { c.fillStyle = tok('--surface'); c.fill(); c.lineWidth = 1.8; c.stroke(); c.fillStyle = col; }
+      else c.fill();
+    }
+  } else if (s.type === 'hline') {
+    const y = Y(s.y); c.beginPath(); c.moveTo(B.x0, y); c.lineTo(B.x1, y); c.stroke();
+  } else if (s.type === 'vline') {
+    const x = X(s.x); c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y1); c.stroke();
+  } else if (s.type === 'points') {
+    for (let i = 0; i < s.xs.length; i++) { c.beginPath(); c.arc(X(s.xs[i]), Y(s.ys[i]), s.r || 4, 0, TAU); c.fill(); }
+  }
+  c.globalAlpha = 1; c.setLineDash([]);
+}
+function onHover(cv, fn) {
+  cv.addEventListener('pointermove', (e) => { if (!cv._inv) return; const r = cv.getBoundingClientRect(); fn(cv._inv.x(e.clientX - r.left)); });
+  cv.addEventListener('pointerleave', () => fn(null));
+}
+function range(a, b) { const out = []; for (let i = a; i < b; i++) out.push(i); return out; }
+function extent(arr, padFrac = 0.12, includeZero = true) {
+  let lo = Infinity, hi = -Infinity;
+  for (const v of arr) if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (!isFinite(lo)) { lo = -1; hi = 1; }
+  if (includeZero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  if (hi - lo < 1e-9) { hi += 1; lo -= includeZero && lo === 0 ? 0 : 1; }
+  const p = (hi - lo) * padFrac; return [lo - (lo < 0 ? p : 0), hi + p];
+}
+
+/* ---------- transforms ---------- */
+function dft(x) {
+  const N = x.length, R = new Float64Array(N), I = new Float64Array(N);
+  for (let k = 0; k < N; k++) { let sr = 0, si = 0; for (let n = 0; n < N; n++) { const a = -TAU * ((k * n) % N) / N; sr += x[n] * Math.cos(a); si += x[n] * Math.sin(a); } R[k] = sr; I[k] = si; }
+  return [R, I];
+}
+function idft(R, I) {
+  const N = R.length, r = new Float64Array(N), im = new Float64Array(N);
+  for (let n = 0; n < N; n++) { let sr = 0, si = 0; for (let k = 0; k < N; k++) { const a = TAU * ((k * n) % N) / N, c = Math.cos(a), s = Math.sin(a); sr += R[k] * c - I[k] * s; si += R[k] * s + I[k] * c; } r[n] = sr / N; im[n] = si / N; }
+  return [r, im];
+}
+function dtft(x, n0, W) { // finite support starting at n0
+  let sr = 0, si = 0;
+  for (let i = 0; i < x.length; i++) { if (x[i] === 0) continue; const a = -W * (n0 + i); sr += x[i] * Math.cos(a); si += x[i] * Math.sin(a); }
+  return [sr, si];
+}
+const parseList = (s, max = 12) => s.split(/[\s,;]+/).filter(Boolean).map(Number).filter((v) => isFinite(v)).slice(0, max);
+
+/* ---------- render orchestration ---------- */
+const renders = [];
+let raf = 0;
+function renderAll() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { TC = null; renders.forEach((fn) => fn()); }); }
+window.addEventListener('resize', renderAll);
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll); } catch (e) {}
+new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+
+/* =========================== DFR =========================== */
+const DFR = { sig: 'rect', N: 8, K: 4 };
+const dfrSig = {
+  rect: (t) => { const q = t - Math.floor(t); return q < 0.5 ? 1 : -1; },
+  saw: (t) => { const q = t - Math.floor(t); return 2 * q - 1; },
+  tri: (t) => { const q = t - Math.floor(t); return 1 - 4 * Math.abs(q - 0.5); },
+  cos: (t) => 0.5 + Math.cos(TAU * t) + 0.5 * Math.sin(TAU * 3 * t),
+};
+function renderDFR() {
+  const N = DFR.N, fx = dfrSig[DFR.sig];
+  const x = range(0, N).map((n) => fx(n / N));
+  let [R, I] = dft(x); R = R.map((v) => v / N); I = I.map((v) => v / N);
+  const Kmax = Math.floor(N / 2); const Ksl = $('dfr-K'); Ksl.max = Kmax;
+  if (DFR.K > Kmax) DFR.K = Kmax; Ksl.value = DFR.K; $('dfr-K-o').textContent = DFR.K;
+  const inc = (k) => Math.min(k, N - k) <= DFR.K;
+  const syn = (n) => { let s = 0; for (let k = 0; k < N; k++) if (inc(k)) { const a = TAU * k * n / N; s += R[k] * Math.cos(a) - I[k] * Math.sin(a); } return s; };
+  const mod = (n) => ((n % N) + N) % N;
+  // time
+  const ts = range(0, 901).map((i) => -1 + 3 * i / 900);
+  const curve = ts.map(fx);
+  const ns = range(-N, 2 * N);
+  const synv = range(0, N).map(syn);
+  const [ylo, yhi] = extent(curve.concat(synv), 0.15);
+  const mid = ns.filter((n) => n >= 0 && n < N), side = ns.filter((n) => n < 0 || n >= N);
+  drawPlot($('dfr-time'), {
+    xmin: -N - 0.5, xmax: 2 * N - 0.5, ymin: ylo, ymax: yhi, bands: [{ x0: -0.5, x1: N - 0.5 }],
+    xticks: intTicks(-N, 2 * N - 1, 12),
+    series: [
+      { type: 'line', xs: ts.map((t) => t * N), ys: curve, color: '--muted', width: 1.3, alpha: 0.8 },
+      { type: 'stem', xs: side, ys: side.map((n) => x[mod(n)]), color: '--blue', alpha: 0.35 },
+      { type: 'stem', xs: mid, ys: mid.map((n) => x[n]), color: '--blue' },
+      { type: 'stem', xs: ns, ys: ns.map((n) => synv[mod(n)]), color: '--red', nostem: true, hollow: true, r: 5 },
+    ],
+  });
+  // magnitude & phase
+  const ks = range(-N, 2 * N);
+  const mag = range(0, N).map((k) => Math.hypot(R[k], I[k]));
+  const ph = range(0, N).map((k) => mag[k] > 1e-9 ? Math.atan2(I[k], R[k]) : 0);
+  const cen = range(0, N), incK = cen.filter(inc), excK = cen.filter((k) => !inc(k));
+  const sideK = ks.filter((k) => k < 0 || k >= N);
+  const mmax = Math.max(...mag, 0.1) * 1.15;
+  const common = { xmin: -N - 0.5, xmax: 2 * N - 0.5, bands: [{ x0: -0.5, x1: N - 0.5 }], xticks: intTicks(-N, 2 * N - 1, 10) };
+  drawPlot($('dfr-mag'), { ...common, ymin: 0, ymax: mmax, series: [
+    { type: 'stem', xs: sideK, ys: sideK.map((k) => mag[mod(k)]), color: '--blue', alpha: 0.25 },
+    { type: 'stem', xs: excK, ys: excK.map((k) => mag[k]), color: '--muted' },
+    { type: 'stem', xs: incK, ys: incK.map((k) => mag[k]), color: '--blue' },
+  ] });
+  drawPlot($('dfr-ph'), { ...common, ymin: -3.6, ymax: 3.6, yticks: piTicks(-PI, PI, true), series: [
+    { type: 'stem', xs: sideK, ys: sideK.map((k) => ph[mod(k)]), color: '--violet', alpha: 0.25 },
+    { type: 'stem', xs: cen, ys: cen.map((k) => ph[k]), color: '--violet' },
+  ] });
+  const Pt = x.reduce((s, v) => s + v * v, 0) / N;
+  const Pf = mag.reduce((s, v) => s + v * v, 0);
+  const err = Math.max(...range(0, N).map((n) => Math.abs(synv[n] - x[n])));
+  $('dfr-stat').innerHTML =
+    `<div><span class="k">(1/N)·Σ|x̌[n]|²</span><span class="v">${f(Pt, 4)}</span></div>` +
+    `<div><span class="k">Σ|X̌[k]|²</span><span class="v">${f(Pf, 4)}</span></div>` +
+    `<div><span class="k">Parseval</span><span class="v ${Math.abs(Pt - Pf) < 1e-9 ? 'ok' : 'bad'}">${Math.abs(Pt - Pf) < 1e-9 ? '✓ 相等' : '✗'}</span></div>` +
+    `<div><span class="k">合成误差 max|x̌ − Synthese|</span><span class="v ${err < 1e-9 ? 'ok' : 'c-red'}">${err < 1e-9 ? '0（完全重建）' : f(err, 3)}</span></div>` +
+    `<div><span class="k">X̌[0]（直流分量 = 平均值）</span><span class="v">${f(R[0], 4)}</span></div>`;
+}
+$('dfr-sig').addEventListener('change', (e) => { DFR.sig = e.target.value; renderDFR(); });
+$('dfr-N').addEventListener('input', (e) => { const old = DFR.N; DFR.N = +e.target.value; $('dfr-N-o').textContent = DFR.N; if (DFR.K >= Math.floor(old / 2)) DFR.K = Math.floor(DFR.N / 2); renderDFR(); });
+$('dfr-K').addEventListener('input', (e) => { DFR.K = +e.target.value; renderDFR(); });
+renders.push(renderDFR);
+
+/* =========================== DFT =========================== */
+const DFT = { preset: 'rect', N: 16, x: [] };
+const dftPresets = {
+  rect: (n) => (n < 4 ? 1 : 0),
+  imp: (n) => (n === 0 ? 1 : 0),
+  shift: (n) => (n === 3 ? 1 : 0),
+  cos: (n, N) => Math.cos(TAU * 2 * n / N),
+  exp: (n) => Math.pow(0.8, n),
+  rand: () => Math.round((Math.random() * 2 - 1) * 10) / 10,
+};
+function applyDftPreset() {
+  const N = DFT.N;
+  if (DFT.preset === 'custom') { const x = DFT.x.slice(0, N); while (x.length < N) x.push(0); DFT.x = x; }
+  else DFT.x = range(0, N).map((n) => dftPresets[DFT.preset](n, N));
+}
+let dftCache = null;
+function renderDFT() {
+  const N = DFT.N, x = DFT.x;
+  const [R, I] = dft(x);
+  const mag = range(0, N).map((k) => Math.hypot(R[k], I[k]));
+  const ph = range(0, N).map((k) => Math.atan2(I[k], R[k]));
+  dftCache = { R, I, mag, ph };
+  const ns = range(0, N);
+  drawPlot($('dft-x'), { xmin: -0.7, xmax: N - 0.3, ymin: -2, ymax: 2, xticks: intTicks(0, N - 1, 16), yticks: [-2, -1, 0, 1, 2],
+    series: [{ type: 'stem', xs: ns, ys: x, color: '--blue', r: 4.5 }] });
+  const Ws = range(0, 601).map((i) => i / 600 * TAU * (N - 0.3) / N);
+  const D = Ws.map((W) => { const [a, b] = dtft(x, 0, W); return Math.hypot(a, b); });
+  const top = Math.max(...mag, ...D, 0.5) * 1.12;
+  drawPlot($('dft-mag'), { xmin: -0.7, xmax: N - 0.3, ymin: 0, ymax: top, xticks: intTicks(0, N - 1, 10),
+    series: [
+      { type: 'line', xs: Ws.map((W) => W * N / TAU), ys: D, color: '--muted', dash: [4, 4], width: 1.3 },
+      { type: 'stem', xs: ns, ys: mag, color: '--blue' },
+    ] });
+  const sig = ns.filter((k) => mag[k] > 1e-9), zero = ns.filter((k) => mag[k] <= 1e-9);
+  drawPlot($('dft-ph'), { xmin: -0.7, xmax: N - 0.3, ymin: -3.6, ymax: 3.6, xticks: intTicks(0, N - 1, 10), yticks: piTicks(-PI, PI, true),
+    series: [
+      { type: 'stem', xs: zero, ys: zero.map(() => 0), color: '--muted', alpha: 0.35 },
+      { type: 'stem', xs: sig, ys: sig.map((k) => ph[k]), color: '--violet' },
+    ] });
+  const [xr, xi] = idft(R, I);
+  let err = 0; for (let n = 0; n < N; n++) err = Math.max(err, Math.hypot(xr[n] - x[n], xi[n]));
+  const Et = x.reduce((s, v) => s + v * v, 0), Ef = mag.reduce((s, v) => s + v * v, 0) / N;
+  $('dft-idft').innerHTML = `IDFT{X[k]} 还原误差 max|x[n] − x̂[n]| = <span class="ok">${err.toExponential(1)}</span> · Σ|x[n]|² = ${f(Et)} · (1/N)Σ|X[k]|² = ${f(Ef)}`;
+}
+function dftHover(xv) {
+  const el = $('dft-hover');
+  if (xv == null || !dftCache) { el.innerHTML = '&nbsp;'; return; }
+  const k = Math.round(xv); if (k < 0 || k >= DFT.N) { el.innerHTML = '&nbsp;'; return; }
+  const { R, I, mag, ph } = dftCache;
+  el.textContent = `k=${k}, Ω=${f(2 * k / DFT.N, 3)}π:  X[${k}] = ${cplx(R[k], I[k])}   |X| = ${f(mag[k])}   ∠ = ${mag[k] > 1e-9 ? f(ph[k]) + ' rad' : '—'}`;
+}
+onHover($('dft-mag'), dftHover);
+(function editor() {
+  const cv = $('dft-x'); let drag = false;
+  function apply(e) {
+    const inv = cv._inv; if (!inv) return;
+    const r = cv.getBoundingClientRect();
+    const n = Math.round(inv.x(e.clientX - r.left)); if (n < 0 || n >= DFT.N) return;
+    let v = inv.y(e.clientY - r.top); v = Math.max(-2, Math.min(2, Math.round(v * 20) / 20));
+    if (DFT.x[n] === v) return;
+    DFT.x[n] = v; if (DFT.preset !== 'custom') { DFT.preset = 'custom'; $('dft-preset').value = 'custom'; }
+    renderDFT();
+  }
+  cv.addEventListener('pointerdown', (e) => { drag = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} apply(e); });
+  cv.addEventListener('pointermove', (e) => { if (drag) apply(e); });
+  const stop = () => { drag = false; };
+  cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
+})();
+$('dft-preset').addEventListener('change', (e) => { DFT.preset = e.target.value; applyDftPreset(); renderDFT(); });
+$('dft-N').addEventListener('change', (e) => { DFT.N = +e.target.value; applyDftPreset(); renderDFT(); });
+applyDftPreset();
+renders.push(renderDFT);
+
+/* =========================== DFT matrix =========================== */
+const MAT = { N: 8, hk: -1, hn: -1 };
+function phaseColor(a) { const deg = ((a * 180 / PI) % 360 + 360) % 360; return `hsl(${deg} 70% 52%)`; }
+function renderMat() {
+  const cv = $('mat-cv'), N = MAT.N;
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  const w = Math.max(100, r.width);
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, w);
+  const pad = 24, s = (w - pad - 4) / N;
+  cv._geo = { pad, s };
+  c.font = `${Math.min(11, s * 0.45)}px ` + tok('--font-mono'); c.fillStyle = tok('--muted');
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (let i = 0; i < N; i++) { c.fillText(String(i), pad + (i + 0.5) * s, pad / 2); c.fillText(String(i), pad / 2, pad + (i + 0.5) * s); }
+  for (let k = 0; k < N; k++) for (let n = 0; n < N; n++) {
+    const a = -TAU * ((k * n) % N) / N, x0 = pad + n * s, y0 = pad + k * s;
+    c.globalAlpha = MAT.hk >= 0 && MAT.hk !== k ? 0.45 : 1;
+    c.fillStyle = phaseColor(a); c.fillRect(x0 + 1, y0 + 1, s - 2, s - 2);
+    const cx = x0 + s / 2, cy = y0 + s / 2, L = s * 0.36, ex = cx + L * Math.cos(a), ey = cy - L * Math.sin(a);
+    c.strokeStyle = '#ffffff'; c.fillStyle = '#ffffff'; c.lineWidth = Math.max(1, s / 22);
+    c.beginPath(); c.moveTo(cx, cy); c.lineTo(ex, ey); c.stroke();
+    c.beginPath(); c.arc(ex, ey, Math.max(1.5, s / 16), 0, TAU); c.fill();
+  }
+  c.globalAlpha = 1;
+  if (MAT.hk >= 0) { c.strokeStyle = tok('--fg'); c.lineWidth = 2; c.strokeRect(pad + 0.5, pad + MAT.hk * s + 0.5, N * s - 1, s - 1); }
+  if (MAT.hn >= 0 && MAT.hk >= 0) { c.strokeStyle = tok('--fg'); c.lineWidth = 2.5; c.strokeRect(pad + MAT.hn * s, pad + MAT.hk * s, s, s); }
+}
+$('mat-cv').addEventListener('pointermove', (e) => {
+  const cv = $('mat-cv'), g = cv._geo; if (!g) return;
+  const r = cv.getBoundingClientRect(), N = MAT.N;
+  const n = Math.floor((e.clientX - r.left - g.pad) / g.s), k = Math.floor((e.clientY - r.top - g.pad) / g.s);
+  if (n < 0 || k < 0 || n >= N || k >= N) return;
+  if (n === MAT.hn && k === MAT.hk) return;
+  MAT.hn = n; MAT.hk = k; renderMat();
+  const m = (k * n) % N, a = -TAU * m / N;
+  $('mat-hover').textContent = `[F]_{${k},${n}} = e^(−j2π·${k}·${n}/${N}) = e^(−j2π·${m}/${N}) = ${cplx(Math.cos(a), Math.sin(a))}  ·  行 ${k} = 频率 Ω = ${f(2 * k / N, 3)}π`;
+});
+$('mat-cv').addEventListener('pointerleave', () => { MAT.hk = MAT.hn = -1; renderMat(); $('mat-hover').textContent = '把鼠标移到格子上'; });
+$('mat-N').addEventListener('change', (e) => { MAT.N = +e.target.value; renderMat(); });
+renders.push(renderMat);
+
+/* =========================== complexity =========================== */
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup = (n) => String(n).split('').map((d) => SUP[+d]).join('');
+const nf = (v) => Math.round(v).toLocaleString('en-US');
+function renderFFT() {
+  const p = +$('fft-p').value, N = Math.pow(2, p);
+  $('fft-N-o').textContent = nf(N);
+  const ps = range(0, 141).map((i) => 1 + i * 13 / 140);
+  const L2 = Math.log10(2);
+  drawPlot($('fft-cv'), { xmin: 0.6, xmax: 14.4, ymin: -0.2, ymax: 9,
+    xticks: [2, 4, 6, 8, 10, 12, 14].map((q) => ({ v: q, label: nf(Math.pow(2, q)) })),
+    yticks: range(0, 10).filter((k) => k % 2 === 0).map((k) => ({ v: k, label: '10' + sup(k) })),
+    series: [
+      { type: 'vline', x: p, color: '--axis', dash: [3, 3], width: 1 },
+      { type: 'line', xs: ps, ys: ps.map((q) => 2 * q * L2), color: '--red', width: 2 },
+      { type: 'line', xs: ps, ys: ps.map((q) => q * L2 + Math.log10(q)), color: '--green', width: 2 },
+      { type: 'points', xs: [p], ys: [2 * p * L2], color: '--red', r: 5 },
+      { type: 'points', xs: [p], ys: [p * L2 + Math.log10(p)], color: '--green', r: 5 },
+    ] });
+  const d = N * N, ff = N * p;
+  $('fft-stat').innerHTML =
+    `<div><span class="k">N</span><span class="v">${nf(N)}</span></div>` +
+    `<div><span class="k">DFT：N²</span><span class="v c-red">${nf(d)}</span></div>` +
+    `<div><span class="k">FFT：N·log₂N</span><span class="v c-green">${nf(ff)}</span></div>` +
+    `<div><span class="k">加速倍数 N / log₂N</span><span class="v">≈ ${nf(d / ff)}×</span></div>` +
+    `<div style="flex-basis:100%"><span class="k">按每次运算 1 ns 估算</span><span class="v" style="font-size:15px">DFT ${dur(d)} · FFT ${dur(ff)}</span></div>`;
+}
+function dur(ops) { const s = ops * 1e-9; if (s < 1e-6) return f(s * 1e9, 0) + ' ns'; if (s < 1e-3) return f(s * 1e6, 1) + ' µs'; if (s < 1) return f(s * 1e3, 1) + ' ms'; return f(s, 2) + ' s'; }
+$('fft-p').addEventListener('input', renderFFT);
+renders.push(renderFFT);
+
+/* =========================== convolution =========================== */
+function renderConv() {
+  let a = parseList($('cv-x1').value), b = parseList($('cv-x2').value);
+  if (!a.length) a = [0]; if (!b.length) b = [0];
+  const N0 = Math.max(a.length, b.length);
+  const warn = $('cv-warn');
+  if (a.length !== b.length) { warn.hidden = false; warn.textContent = `长度不同（${a.length} 与 ${b.length}）。循环卷积要求 len(x₁) = len(x₂) = N，这里已在较短的序列后补零到 N = ${N0}。`; }
+  else warn.hidden = true;
+  while (a.length < N0) a.push(0); while (b.length < N0) b.push(0);
+  const lin = new Array(2 * N0 - 1).fill(0);
+  for (let i = 0; i < N0; i++) for (let j = 0; j < N0; j++) lin[i + j] += a[i] * b[j];
+  const pad = $('cv-pad').checked, N = pad ? 2 * N0 - 1 : N0;
+  const A = a.concat(new Array(N - N0).fill(0)), Bv = b.concat(new Array(N - N0).fill(0));
+  const cyc = range(0, N).map((n) => { let s = 0; for (let m = 0; m < N; m++) s += A[m] * Bv[((n - m) % N + N) % N]; return s; });
+  const sl = $('cv-n'); sl.max = N - 1; let n = Math.min(+sl.value, N - 1); sl.value = n; $('cv-n-o').textContent = n;
+  // step table
+  const idx = range(0, N).map((m) => ((n - m) % N + N) % N);
+  const prods = range(0, N).map((m) => A[m] * Bv[idx[m]]);
+  const g = (v) => f(v, 2).replace(/\.?0+$/, '') || '0';
+  let html = '<tr><th>m</th>' + range(0, N).map((m) => `<td>${m}</td>`).join('') + '<td></td></tr>';
+  html += '<tr><th>x₁[m]</th>' + A.map((v) => `<td>${g(v)}</td>`).join('') + '<td></td></tr>';
+  html += '<tr><th>x₂[(n−m) mod N]</th>' + idx.map((i) => `<td>${g(Bv[i])}<small>x₂[${i}]</small></td>`).join('') + '<td></td></tr>';
+  html += `<tr class="prod"><th>乘积</th>` + prods.map((v) => `<td>${g(v)}</td>`).join('') + `<td class="c-amber">Σ = ${g(cyc[n])}</td></tr>`;
+  $('cv-table').innerHTML = html;
+  $('cv-steptitle').textContent = `n = ${n}，N = ${N}`;
+  // circulant matrix
+  if (N <= 12) {
+    let m = '<table class="mat">';
+    for (let i = 0; i < N; i++) {
+      m += `<tr class="${i === n ? 'hl' : ''}">` + range(0, N).map((j) => `<td class="${j === 0 ? 'lb' : ''} ${j === N - 1 ? 'rb' : ''}">${g(Bv[((i - j) % N + N) % N])}</td>`).join('') +
+        `<td>${i === Math.floor(N / 2) ? '·' : ''}</td><td class="lb rb">${g(A[i])}</td><td>${i === Math.floor(N / 2) ? '=' : ''}</td><td class="lb rb ${i === n ? 'c-amber' : ''}">${g(cyc[i])}</td></tr>`;
+    }
+    $('cv-mat').innerHTML = m + '</table>';
+  } else $('cv-mat').innerHTML = '<p class="note">N &gt; 12 时不显示矩阵。</p>';
+  // folding explanation
+  let fold = '';
+  if (pad) fold = `补零到 2N − 1 = ${N} 后，线性卷积的尾部\n没有地方可以“绕回”，所以\n\n  x₁ ⊛ x₂ = x₁ * x₂  ✓\n\n这就是用 DFT/FFT 计算线性卷积的方法。`;
+  else {
+    fold = 'y_zyk[n] = y_lin[n] + y_lin[n+N]\n\n';
+    for (let i = 0; i < N; i++) {
+      const tail = i + N < lin.length ? lin[i + N] : null;
+      fold += `y_zyk[${i}] = ${g(lin[i])}` + (tail !== null ? ` + <span class="c-red">${g(tail)}</span>` : '    ') + ` = ${g(cyc[i])}\n`;
+    }
+  }
+  $('cv-fold').innerHTML = fold;
+  const [R1, I1] = dft(A), [R2, I2] = dft(Bv);
+  const PR = range(0, N).map((k) => R1[k] * R2[k] - I1[k] * I2[k]), PI_ = range(0, N).map((k) => R1[k] * I2[k] + I1[k] * R2[k]);
+  const [yr] = idft(Float64Array.from(PR), Float64Array.from(PI_));
+  const okk = range(0, N).every((i) => Math.abs(yr[i] - cyc[i]) < 1e-9);
+  $('cv-dftcheck').innerHTML = `IDFT{X₁[k]·X₂[k]} = [${Array.from(yr).map((v) => g(v)).join(', ')}] <span class="${okk ? 'ok' : 'bad'}">${okk ? '✓ = 循环卷积' : '✗'}</span>`;
+  // plots
+  const L = lin.length, li = range(0, L);
+  const [lo, hi] = extent(lin.concat(cyc), 0.15);
+  const head = li.filter((i) => pad || i < N), tail = pad ? [] : li.filter((i) => i >= N);
+  drawPlot($('cv-lin'), { xmin: -0.7, xmax: Math.max(L, N) - 0.3, ymin: lo, ymax: hi, xticks: intTicks(0, Math.max(L, N) - 1, 12),
+    series: [{ type: 'stem', xs: head, ys: head.map((i) => lin[i]), color: '--blue' }, { type: 'stem', xs: tail, ys: tail.map((i) => lin[i]), color: '--red' }] });
+  const ci = range(0, N);
+  drawPlot($('cv-cyc'), { xmin: -0.7, xmax: Math.max(L, N) - 0.3, ymin: lo, ymax: hi, xticks: intTicks(0, Math.max(L, N) - 1, 12),
+    series: [{ type: 'stem', xs: ci, ys: cyc, color: '--blue' }, { type: 'stem', xs: [n], ys: [cyc[n]], color: '--amber', r: 5.5, width: 2.4 }] });
+}
+['cv-x1', 'cv-x2', 'cv-n', 'cv-pad'].forEach((id) => $(id).addEventListener('input', renderConv));
+$('cv-pad').addEventListener('change', renderConv);
+renders.push(renderConv);
+
+/* =========================== ZDFT =========================== */
+const Z = { preset: 'rect' };
+function zSeq() {
+  const L = +$('z-L').value, a = +$('z-a').value, W0 = +$('z-W').value * PI;
+  switch (Z.preset) {
+    case 'rect': return { n0: 0, x: range(0, L).map(() => 1) };
+    case 'exp': return { n0: 0, x: range(0, 400).map((n) => Math.pow(a, n)) };
+    case 'two': return { n0: -200, x: range(-200, 201).map((n) => Math.pow(Math.abs(a), Math.abs(n)) * (a < 0 && n % 2 ? -1 : 1)) };
+    case 'cos': return { n0: 0, x: range(0, L).map((n) => Math.cos(W0 * n)) };
+  }
+}
+let zCache = null;
+function renderZ() {
+  const p = Z.preset;
+  $('z-L-w').hidden = !(p === 'rect' || p === 'cos');
+  $('z-a-w').hidden = !(p === 'exp' || p === 'two');
+  $('z-W-w').hidden = p !== 'cos';
+  $('z-L-o').textContent = $('z-L').value; $('z-a-o').textContent = f(+$('z-a').value, 2); $('z-W-o').textContent = f(+$('z-W').value, 2) + 'π';
+  const { n0, x } = zSeq();
+  const nz = []; x.forEach((v, i) => { if (Math.abs(v) > 1e-14) nz.push([n0 + i, v]); });
+  const xs = nz.map((q) => q[0]), vs = nz.map((q) => q[1]);
+  const Ws = range(0, 1201).map((i) => -3 * PI + 6 * PI * i / 1200);
+  const tr = (W) => { let sr = 0, si = 0; for (let i = 0; i < xs.length; i++) { const ang = -W * xs[i]; sr += vs[i] * Math.cos(ang); si += vs[i] * Math.sin(ang); } return [sr, si]; };
+  const XW = Ws.map(tr);
+  const mag = XW.map((q) => Math.hypot(q[0], q[1]));
+  const ph = XW.map((q, i) => (mag[i] > 1e-6 * Math.max(1, mag[i]) && mag[i] > 1e-9) ? Math.atan2(q[1], q[0]) : NaN);
+  const bound = vs.reduce((s, v) => s + Math.abs(v), 0);
+  zCache = { tr, bound };
+  drawPlot($('z-mag'), { xmin: -3 * PI, xmax: 3 * PI, ymin: 0, ymax: Math.max(bound, ...mag) * 1.12, xticks: piTicks(-3 * PI, 3 * PI, false),
+    bands: [{ x0: 0, x1: TAU }],
+    series: [
+      { type: 'hline', y: bound, color: '--red', dash: [5, 4], width: 1.3 },
+      { type: 'line', xs: Ws, ys: mag, color: '--blue', width: 2 },
+    ] });
+  const shown = nz.filter((q) => q[0] >= -12 && q[0] <= 40);
+  const [lo, hi] = extent(shown.map((q) => q[1]), 0.15);
+  drawPlot($('z-x'), { xmin: -12.5, xmax: 40.5, ymin: lo, ymax: hi, xticks: intTicks(-12, 40, 10),
+    series: [{ type: 'stem', xs: shown.map((q) => q[0]), ys: shown.map((q) => q[1]), color: '--blue', r: 3 }] });
+  drawPlot($('z-ph'), { xmin: -3 * PI, xmax: 3 * PI, ymin: -3.6, ymax: 3.6, yticks: piTicks(-PI, PI, true), xticks: piTicks(-3 * PI, 3 * PI, false),
+    bands: [{ x0: 0, x1: TAU }],
+    series: [{ type: 'line', xs: Ws, ys: ph, color: '--violet', width: 1.8, breakJump: PI }] });
+  // energy via numerical integration over one period
+  const M = 2048; let Ef = 0; for (let i = 0; i < M; i++) { const [a, b] = tr(TAU * i / M); Ef += a * a + b * b; } Ef /= M;
+  const Et = vs.reduce((s, v) => s + v * v, 0);
+  const fs = Math.max(1, +$('z-fs').value || 8000);
+  $('z-stat').innerHTML =
+    `<div><span class="k">Σ|x[n]|（上界）</span><span class="v">${f(bound, 4)}</span></div>` +
+    `<div><span class="k">max |X(Ω)|</span><span class="v">${f(Math.max(...mag), 4)}</span></div>` +
+    `<div><span class="k">E<sub>x</sub> = Σ|x[n]|²</span><span class="v">${f(Et, 4)}</span></div>` +
+    `<div><span class="k">(1/2π)∫₀^{2π}|X(Ω)|²dΩ</span><span class="v">${f(Ef, 4)} <span class="${Math.abs(Et - Ef) < 1e-6 * Math.max(1, Et) ? 'ok' : 'bad'}">✓</span></span></div>` +
+    `<div><span class="k">Ω ↔ f（fₛ = ${nf(fs)} Hz）</span><span class="v" style="font-size:15px">Ω = π ↔ ${nf(fs / 2)} Hz · Ω = 2π ↔ ${nf(fs)} Hz</span></div>`;
+}
+function zHover(W) {
+  const el = $('z-hover');
+  if (W == null || !zCache) { el.innerHTML = '&nbsp;'; return; }
+  const [a, b] = zCache.tr(W), m = Math.hypot(a, b), fs = Math.max(1, +$('z-fs').value || 8000);
+  const Wr = ((W % TAU) + TAU) % TAU;
+  el.textContent = `Ω = ${f(W / PI, 3)}π（≡ ${f(Wr / PI, 3)}π）  →  f = Ω·fₛ/2π = ${f(W * fs / TAU, 1)} Hz   |X(Ω)| = ${f(m)}   φ = ${m > 1e-9 ? f(Math.atan2(b, a)) + ' rad' : '—'}`;
+}
+onHover($('z-mag'), zHover);
+$('z-preset').addEventListener('change', (e) => { Z.preset = e.target.value; renderZ(); });
+['z-L', 'z-a', 'z-W', 'z-fs'].forEach((id) => $(id).addEventListener('input', renderZ));
+renders.push(renderZ);
+
+/* =========================== LTI =========================== */
+const ltiPresets = {
+  lp: ['1 -0.9', '0.1'],
+  hp: ['1 0.9', '0.1'],
+  ma: ['1', '0.25 0.25 0.25 0.25'],
+  res: ['1 -1.3435 0.9025', '0.1'],
+  comb: ['1', '1 0 0 0 0 0 0 0.8'],
+  unst: ['1 -1.05', '1'],
+};
+function freqResp(a, b, W) {
+  let nr = 0, ni = 0, dr = 0, di = 0;
+  b.forEach((v, m) => { nr += v * Math.cos(W * m); ni -= v * Math.sin(W * m); });
+  a.forEach((v, l) => { dr += v * Math.cos(W * l); di -= v * Math.sin(W * l); });
+  const d = dr * dr + di * di;
+  return [(nr * dr + ni * di) / d, (ni * dr - nr * di) / d];
+}
+function filt(a, b, x) {
+  const y = new Float64Array(x.length);
+  for (let n = 0; n < x.length; n++) {
+    let s = 0;
+    for (let m = 0; m < b.length; m++) if (n - m >= 0) s += b[m] * x[n - m];
+    for (let l = 1; l < a.length; l++) if (n - l >= 0) s -= a[l] * y[n - l];
+    y[n] = s / a[0];
+  }
+  return y;
+}
+function eqString(a, b) {
+  const term = (c, s, first) => {
+    if (Math.abs(c) < 1e-12) return '';
+    const sign = c < 0 ? ' − ' : (first ? '' : ' + ');
+    const mag = Math.abs(c); const cs = Math.abs(mag - 1) < 1e-12 ? '' : String(Number(mag.toPrecision(4))) + '·';
+    return (first && c < 0 ? '−' : sign) + cs + s;
+  };
+  let rhs = ''; let first = true;
+  b.forEach((c, m) => { const t = term(c / a[0], `x[n${m ? '−' + m : ''}]`, first); if (t) { rhs += t; first = false; } });
+  a.forEach((c, l) => { if (l === 0) return; const t = term(-c / a[0], `y[n−${l}]`, first); if (t) { rhs += t; first = false; } });
+  return 'y[n] = ' + (rhs || '0');
+}
+let ltiCache = null;
+function renderLTI() {
+  const a = parseList($('lti-a').value, 20), b = parseList($('lti-b').value, 20);
+  const warn = $('lti-warn');
+  if (!a.length || Math.abs(a[0]) < 1e-12 || !b.length) {
+    warn.hidden = false; warn.textContent = !b.length ? '请至少输入一个 b 系数。' : 'a₀ 不能为 0（差分方程需要用 a₀ 解出 y[n]）。'; return;
+  }
+  warn.hidden = true;
+  const W0 = +$('lti-W').value * PI; $('lti-W-o').textContent = f(+$('lti-W').value, 2) + 'π';
+  $('lti-eq').textContent = '递推形式：' + eqString(a, b);
+  const Ws = range(0, 801).map((i) => -PI + TAU * i / 800);
+  const HW = Ws.map((W) => freqResp(a, b, W));
+  const mag = HW.map((q) => Math.hypot(q[0], q[1]));
+  const ph = HW.map((q, i) => mag[i] > 1e-9 ? Math.atan2(q[1], q[0]) : NaN);
+  const [h0r, h0i] = freqResp(a, b, W0), H0 = Math.hypot(h0r, h0i), P0 = Math.atan2(h0i, h0r);
+  ltiCache = { a, b };
+  const top = Math.min(Math.max(...mag.filter(isFinite), 0.1) * 1.15, 1e6);
+  drawPlot($('lti-mag'), { xmin: -PI, xmax: PI, ymin: 0, ymax: top, xticks: piTicks(-PI, PI, true),
+    series: [
+      { type: 'vline', x: W0, color: '--amber', dash: [3, 3], width: 1.2 }, { type: 'vline', x: -W0, color: '--amber', dash: [3, 3], width: 1.2 },
+      { type: 'line', xs: Ws, ys: mag, color: '--blue', width: 2 },
+      { type: 'points', xs: [W0, -W0], ys: [H0, H0], color: '--amber', r: 4.5 },
+    ] });
+  drawPlot($('lti-ph'), { xmin: -PI, xmax: PI, ymin: -3.6, ymax: 3.6, xticks: piTicks(-PI, PI, true), yticks: piTicks(-PI, PI, true),
+    series: [
+      { type: 'vline', x: W0, color: '--amber', dash: [3, 3], width: 1.2 }, { type: 'vline', x: -W0, color: '--amber', dash: [3, 3], width: 1.2 },
+      { type: 'line', xs: Ws, ys: ph, color: '--violet', width: 1.8, breakJump: PI },
+      { type: 'points', xs: [W0, -W0], ys: [P0, -P0], color: '--amber', r: 4.5 },
+    ] });
+  // impulse response + stability
+  const imp = new Float64Array(2000); imp[0] = 1;
+  const h = filt(a, b, imp);
+  let S = 0, tail = 0, finite = true;
+  for (let n = 0; n < h.length; n++) { if (!isFinite(h[n])) { finite = false; break; } S += Math.abs(h[n]); if (n >= 1900) tail = Math.max(tail, Math.abs(h[n])); }
+  const hs = range(0, 41), hv = hs.map((n) => h[n]);
+  const [hlo, hhi] = extent(hv, 0.15);
+  drawPlot($('lti-h'), { xmin: -0.7, xmax: 40.5, ymin: hlo, ymax: hhi, xticks: intTicks(0, 40, 10), series: [{ type: 'stem', xs: hs, ys: hv, color: '--blue', r: 3 }] });
+  const stable = finite && tail < 1e-6;
+  $('lti-stab').innerHTML = stable
+    ? `<span class="ok">stabil ✓</span>  Σ|h[n]| ≈ ${f(S, 4)} &lt; ∞` + (a.length === 1 ? '（FIR：h[n] 有限长，总是稳定）' : '')
+    : `<span class="bad">nicht stabil ✗</span>  h[n] 不衰减 → Σ|h[n]| = ∞，此时 H(Ω) 不能当作真实的频率响应`;
+  // sinusoid demo
+  const NS = 61, sn = range(0, NS), xin = Float64Array.from(sn.map((n) => Math.cos(W0 * n)));
+  const yout = filt(a, b, xin);
+  const ss = range(0, 601).map((i) => i * (NS - 1) / 600);
+  const ssv = ss.map((t) => H0 * Math.cos(W0 * t + P0));
+  const all = Array.from(yout).concat(Array.from(xin));
+  if (stable) all.push(...ssv);
+  let [lo, hi] = extent(all, 0.12);
+  if (!stable) { lo = Math.max(lo, -50); hi = Math.min(hi, 50); }
+  drawPlot($('lti-sin'), { xmin: -0.7, xmax: NS - 0.3, ymin: lo, ymax: hi, xticks: intTicks(0, NS - 1, 12),
+    series: [
+      { type: 'stem', xs: sn, ys: Array.from(xin), color: '--muted', r: 2.4, width: 1, alpha: 0.7 },
+      ...(stable ? [{ type: 'line', xs: ss, ys: ssv, color: '--red', dash: [5, 4], width: 1.3 }] : []),
+      { type: 'stem', xs: sn, ys: Array.from(yout), color: '--blue', r: 3 },
+    ] });
+  $('lti-sinro').innerHTML = `|H(Ω₀)| = ${f(H0)}  ·  φ<sub>H</sub>(Ω₀) = ${f(P0)} rad` + (stable ? `  →  输出幅度 ×${f(H0, 2)}，相位移动 ${f(P0)} rad（瞬态过后）` : '  →  系统不稳定，输出发散');
+}
+function ltiHover(W) {
+  const el = $('lti-hover');
+  if (W == null || !ltiCache) { el.innerHTML = '&nbsp;'; return; }
+  const [r, i] = freqResp(ltiCache.a, ltiCache.b, W);
+  el.textContent = `Ω = ${f(W / PI, 3)}π   H(Ω) = ${cplx(r, i)}   |H| = ${f(Math.hypot(r, i))}   φ_H = ${f(Math.atan2(i, r))} rad`;
+}
+onHover($('lti-mag'), ltiHover);
+$('lti-preset').addEventListener('change', (e) => {
+  const p = ltiPresets[e.target.value];
+  if (p) { $('lti-a').value = p[0]; $('lti-b').value = p[1]; if (e.target.value === 'res') $('lti-W').value = 0.25; if (e.target.value === 'hp') $('lti-W').value = 0.9; }
+  renderLTI();
+});
+['lti-a', 'lti-b'].forEach((id) => $(id).addEventListener('input', () => { $('lti-preset').value = 'custom'; renderLTI(); }));
+$('lti-W').addEventListener('input', renderLTI);
+renders.push(renderLTI);
+
+/* ---------- boot ---------- */
+renders.forEach((fn) => fn());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderAll);
+})();
+</script>
